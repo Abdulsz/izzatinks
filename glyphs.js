@@ -50,6 +50,61 @@ const GLYPHS = (() => {
       poly(c, ...L.concat(Q.reverse()).flat()); const d = Math.min(h * .27, w * .7); box(c, w * .9 - t * .5, t, t, d * .85); box(c, w * .08 - t * .5, h - t - d * .85, t, d * .85);
     }
   };
+  /* Numerals for the booking page, cut from the same parts */
+  // one side of a bowl: hairline at top and bottom, full weight at the outer edge X
+  const side = (c, x, X, y0, y1, s, t) => {
+    const m = (y0 + y1) / 2, a = (X - x) * .62, b = (y1 - y0) * .31, N = X - Math.sign(X - x) * s, e = (N - x) * .72, f = ((y1 - y0) / 2 - t) * .66;
+    c.moveTo(x, y0); c.bezierCurveTo(x + a, y0, X, m - b, X, m); c.bezierCurveTo(X, m + b, x + a, y1, x, y1);
+    c.lineTo(x, y1 - t); c.bezierCurveTo(x + e, y1 - t, N, m + f, N, m); c.bezierCurveTo(N, m - f, x + e, y0 + t, x, y0 + t); c.closePath();
+  };
+  // a hairline that leaves the bowl at x,y and ends in a drop at bx,by
+  const hook = (c, x, y, bx, by, t, r) => {
+    const d = Math.sign(by - y), k = Math.sign(x - bx), q = t * k;
+    c.moveTo(x, y); c.bezierCurveTo(x - (x - bx) * .62, y, bx, y + (by - y) * .4, bx, by); c.lineTo(bx + q, by);
+    c.bezierCurveTo(bx + q, y + (by - y) * .45, x - (x - bx) * .58, y + d * t, x, y + d * t); c.closePath();
+    c.ellipse(bx + k * r, by, r, r * 1.12, 0, 0, Math.PI * 2); c.closePath();
+  };
+  const drop = (w, h) => Math.min(w * .13, h * .075);
+  Object.assign(map, {
+    0(c, w, h, t) { const s = w * .35; side(c, w / 2, 0, 0, h, s, t); side(c, w / 2, w, 0, h, s, t); },
+    1(c, w, h, t) {
+      const s = w * .46, a = w * .3; box(c, a, 0, s, h); serif(c, 0, w, a, a + s, h, t);
+      c.moveTo(a, 0); c.lineTo(a, Math.min(h * .2, w * .7)); c.quadraticCurveTo(a * .7, h * .1 + t, 0, h * .1 + t); c.lineTo(0, h * .1); c.quadraticCurveTo(a * .75, h * .09, a, 0); c.closePath();
+    },
+    2(c, w, h, t) {
+      const s = w * .36, X = w * .96, N = X - s, m = w * .48, b = Math.min(h * .14, w * .4);
+      c.moveTo(m, 0); c.bezierCurveTo(w * .8, 0, X, h * .1, X, h * .26); c.bezierCurveTo(X, h * .5, w * .24, h * .62, t * 1.6, h - b);
+      c.lineTo(0, h - b); c.bezierCurveTo(w * .08, h * .62, N, h * .52, N, h * .26); c.bezierCurveTo(N, h * .1, w * .62, t, m, t); c.closePath();
+      hook(c, m, 0, w * .05, h * .23, t, drop(w, h)); box(c, 0, h - b, w, b);
+      c.moveTo(w, h); c.lineTo(w, h - b * 2.1); c.lineTo(w - t, h - b * 2.1); c.quadraticCurveTo(w - t * 1.6, h - b, w * .7, h - b); c.lineTo(w * .7, h); c.closePath();
+    },
+    3(c, w, h, t) {
+      const m = w * .46, y = h * .46; side(c, m, w * .93, 0, y, w * .34, t); side(c, m, w, y - t, h, w * .37, t); box(c, w * .28, y - t, m - w * .28, t);
+      hook(c, m, 0, w * .06, h * .19, t, drop(w, h)); hook(c, m, h, 0, h * .77, t, drop(w, h));
+    },
+    4(c, w, h, t) {
+      const s = w * .34, a = w * .5, y = h * .68; box(c, a, 0, s, h); poly(c, a - t * .2, 0, a + t * 1.6, 0, t * 1.9, y, 0, y);
+      box(c, 0, y, w, t); serif(c, w * .32, w, a, a + s, h, t);
+    },
+    5(c, w, h, t) {
+      const m = w * .46, y = h * .36, l = w * .1, b = Math.min(h * .13, w * .38); side(c, m, w, y, h, w * .37, t);
+      box(c, l, 0, t, h * .47); c.moveTo(l, 0); c.lineTo(w * .92, 0); c.lineTo(w * .86, b); c.lineTo(l, b); c.closePath();
+      c.moveTo(l, h * .47); c.quadraticCurveTo(w * .2, y, m, y); c.lineTo(m, y + t); c.quadraticCurveTo(w * .22, y + t, l + t, h * .47); c.closePath();
+      hook(c, m, h, 0, h * .77, t, drop(w, h));
+    },
+    6(c, w, h, t) {
+      const m = w * .52, y = h * .4, s = w * .35; side(c, m, 0, 0, h, s, t); side(c, m, w, y, h, s, t);
+      c.moveTo(s * .9, h * .56); c.quadraticCurveTo(s * 1.05, y, m, y); c.lineTo(m, y + t); c.quadraticCurveTo(s * 1.1, y + t, s * .9, h * .62); c.closePath();
+      hook(c, m, 0, w * .95, h * .19, t, drop(w, h));
+    },
+    7(c, w, h, t) {
+      const s = w * .4, d = Math.min(h * .24, w * .6), b = Math.min(h * .11, w * .3); box(c, 0, 0, w, b);
+      c.moveTo(w, b * .6); c.bezierCurveTo(w * .86, h * .36, w * .28 + s, h * .5, w * .28 + s, h); c.lineTo(w * .28, h); c.bezierCurveTo(w * .28, h * .56, w * .7, h * .36, w - t * 2, b * .6); c.closePath();
+      c.moveTo(0, 0); c.lineTo(w * .5, 0); c.lineTo(w * .5, b); c.quadraticCurveTo(t * 1.8, b, t, d); c.lineTo(0, d); c.closePath();
+    },
+    8(c, w, h, t) { const m = w / 2, y = h * .46; for (const [X, Z] of [[w * .06, 0], [w * .94, w]]) { side(c, m, X, 0, y, w * .31, t); side(c, m, Z, y - t, h, w * .35, t); } },
+    9(c, w, h, t) { c.save(); c.translate(w, h); c.rotate(Math.PI); map[6](c, w, h, t); c.restore(); }
+  });
   return {
     draw(c, ch, x, y, w, h, color) {
       if (w < 2 || h < 2) return;

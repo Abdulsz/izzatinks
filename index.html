@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="booking.css">
 </head>
 <body data-poster="0" data-look="side">
 <main id="landing">
@@ -16,10 +17,10 @@
   <canvas id="poster" aria-hidden="true"></canvas>
   <div class="bar">
     <p class="cta"><span>Want henna?</span> <span>Pick a day.</span></p>
-    <a class="book" aria-label="Book a henna appointment" href="mailto:izzatinks@gmail.com?subject=Henna%20appointment"><span>Book</span></a>
+    <a class="book" data-book aria-label="Book a henna appointment" href="mailto:izzatinks@gmail.com?subject=Henna%20appointment"><span>Book</span></a>
       <button class="more" id="open" type="button">Gallery</button>
       <a class="mail" href="mailto:izzatinks@gmail.com">izzatinks@gmail.com</a>
-      <a class="insta" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Izzat Inks on Instagram">
+      <a class="insta" href="https://www.instagram.com/izzatinks/" target="_blank" rel="noopener" aria-label="Izzat Inks on Instagram">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>
       </a>
   </div>
@@ -29,7 +30,7 @@
   <header class="top">
     <button class="more" id="close" type="button">Back</button>
     <h2>Gallery</h2>
-    <a class="insta" href="https://www.instagram.com/" target="_blank" rel="noopener" aria-label="Izzat Inks on Instagram">
+    <a class="insta" href="https://www.instagram.com/izzatinks/" target="_blank" rel="noopener" aria-label="Izzat Inks on Instagram">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2.8" y="2.8" width="18.4" height="18.4" rx="5.4"/><circle cx="12" cy="12" r="4.3"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor" stroke="none"/></svg>
     </a>
   </header>
@@ -39,16 +40,56 @@
     <button class="tile" type="button" style="--g:#8C3349"><i></i><span><img src="img/sun-back.webp" width="1200" height="1600" alt="A henna sun with long rays across the back and a pattern down the spine"></span></button>
     <button class="tile" type="button" style="--g:#5E1530"><i></i><span><img src="img/lily-spine.webp" width="1200" height="1600" alt="A henna lily between the shoulder blades with a winding stem down the spine"></span></button>
     <button class="tile" type="button" style="--g:#DF9C93"><i></i><span><img src="img/rose-shoulder.webp" width="1200" height="1600" alt="Large henna roses over the shoulder and upper arm"></span></button>
-    <a class="tile ask" href="mailto:izzatinks@gmail.com?subject=Henna%20appointment" style="--g:#2B0D1A"><i></i><span><b>Book</b><em>izzatinks@gmail.com</em></span></a>
+    <a class="tile ask" data-book href="mailto:izzatinks@gmail.com?subject=Henna%20appointment" style="--g:#2B0D1A"><i></i><span><b>Book</b><em>Pick a day</em></span></a>
   </div>
 </section>
 
 <dialog id="zoom" aria-label="Larger picture"><button type="button" aria-label="Close picture"></button></dialog>
+
+<section id="booking" aria-label="Book an appointment" hidden>
+  <canvas id="day" aria-hidden="true"></canvas>
+  <p class="when" aria-hidden="true"><span id="wd"></span> <span id="mo"></span></p>
+  <div class="sheet">
+    <nav><button class="more" id="leave" type="button">Back</button></nav>
+    <div class="stage">
+      <div class="view pick" id="pick">
+        <div class="rail" id="rail" role="radiogroup" aria-label="Where you want henna"></div>
+        <div class="months" id="months">
+          <button class="step" id="prev" type="button" aria-label="Earlier month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12.5 4 6.5 10l6 6"/></svg></button>
+          <button class="step" id="next" type="button" aria-label="Later month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m7.5 4 6 6-6 6"/></svg></button>
+        </div>
+      </div>
+      <form class="view form" id="form" novalidate hidden>
+        <label class="f"><span>Name</span><input name="name" autocomplete="name" required></label>
+        <label class="f"><span>Phone</span><input name="phone" type="tel" autocomplete="tel" required></label>
+        <label class="f wide"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+        <div class="f wide ways" id="ways" role="radiogroup" aria-label="Where" hidden></div>
+        <label class="f wide" id="spot" hidden><span>Address</span><input name="address" autocomplete="street-address" required></label>
+        <label class="f wide"><span>What do you have in mind?</span><textarea name="notes" rows="2"></textarea></label>
+        <p class="msg wide" id="oops" role="alert"></p>
+        <button class="hush" tabindex="-1" aria-hidden="true">Book</button>
+      </form>
+      <div class="view done" id="done" tabindex="-1" hidden>
+        <h2 id="see"></h2>
+        <p id="told"></p>
+        <p class="note" id="sent"></p>
+        <button class="on" id="keep" type="button">Add to calendar</button>
+        <p><button class="more" id="finish" type="button">Done</button></p>
+      </div>
+    </div>
+    <div class="foot" id="foot">
+      <p class="sum" id="sum" aria-live="polite"></p>
+      <div class="times" id="times" role="radiogroup" aria-label="Time"></div>
+      <button class="on" id="go" type="button" aria-disabled="true"><span>Continue</span></button>
+    </div>
+  </div>
+</section>
 
 <script src="glyphs.js"></script>
 <script src="flowers.js"></script>
 <script src="posters.js"></script>
 <script src="main.js"></script>
 <script src="gallery.js"></script>
+<script src="booking.js"></script>
 </body>
 </html>

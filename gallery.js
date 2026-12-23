@@ -65,7 +65,7 @@
   $('open').onclick = () => visit(true);
   $('close').onclick = () => visit(false);
   addEventListener('popstate', () => go(location.hash === '#gallery'));
-  addEventListener('keydown', e => { if (e.key === 'Escape' && open && !zoom.open) visit(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && open && !zoom.open && !document.body.classList.contains('booking')) visit(false); });
 
   // scrolling or swiping up on the poster leads into the gallery too
   let pushed = 0, last = 0, y0 = null, x0 = 0;
