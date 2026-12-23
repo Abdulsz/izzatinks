@@ -1,8 +1,9 @@
 /* The way into the gallery: six colour panels rise and cover the poster edge to edge,
-   then each one draws in to become the frame of a picture. Leaving plays it backwards. */
+   then each one draws in to become the frame of a picture. Leaving plays it backwards.
+   Pictures come from Supabase (see photos.js); the ones in index.html stand in if it can't be reached. */
 (() => {
   const $ = id => document.getElementById(id);
-  const landing = $('landing'), gallery = $('gallery'), zoom = $('zoom'), tiles = [...gallery.querySelectorAll('.tile')];
+  const landing = $('landing'), gallery = $('gallery'), zoom = $('zoom'), grid = gallery.querySelector('.grid'), ask = grid.querySelector('.ask'); let tiles = [...gallery.querySelectorAll('.tile')];
   const top = gallery.querySelector('.top'), calm = matchMedia('(prefers-reduced-motion: reduce)');
   const RISE = 760, LAG = 85, DRAW = 1050, IN = 'cubic-bezier(.7,0,.2,1)', OUT = 'cubic-bezier(.65,0,.12,1)', SOFT = 'cubic-bezier(.16,.8,.24,1)';
   const bg = document.createElement('div'); bg.className = 'bg'; gallery.prepend(bg);
@@ -10,9 +11,12 @@
 
   function plan() {
     if (calm.matches) return [gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 220, fill: 'both' })];
-    const W = innerWidth, H = innerHeight, cols = getComputedStyle(tiles[0].parentNode).gridTemplateColumns.split(' ').length, rows = Math.ceil(tiles.length / cols);
+    const W = innerWidth, H = innerHeight, cols = getComputedStyle(tiles[0].parentNode).gridTemplateColumns.split(' ').length, rows = Math.min(Math.floor(tiles.length / cols), cols > 2 ? 2 : 3), lead = rows * cols;
+    if (!lead) return [gallery.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, fill: 'both' })];
     const full = RISE + LAG * (cols - 1) + 40, list = [], add = (el, frames, o) => list.push(el.animate(frames, { fill: 'both', ...o }));
-    tiles.forEach((t, i) => {
+    // only full rows near the top become panels; anything further down fades in once they have settled
+    tiles.slice(lead).forEach(t => add(t, [{ opacity: 0 }, { opacity: 1 }], { delay: full + DRAW * .8, duration: 600 }));
+    tiles.slice(0, lead).forEach((t, i) => {
       const r = t.getBoundingClientRect(), c = i % cols, row = Math.floor(i / cols), cw = W / cols, ch = H / rows;
       const at = (y, h) => `translate(${c * cw - 1 - r.left}px,${y - r.top}px) scale(${(cw + 2) / r.width},${h / r.height})`;
       const from = full, end = from + DRAW, wait = c * LAG;
@@ -83,6 +87,7 @@
   function enlarge(t) {
     const p = place(t), veil = document.createElement('div'), big = document.createElement('div');
     veil.className = 'veil'; big.className = 'big'; big.append(t.querySelector('img').cloneNode());
+    const full = t.dataset.full; if (full) { const pic = big.firstChild, more = new Image(); more.src = full; more.decode().then(() => { pic.src = full; }).catch(() => {}); }
     big.style.cssText = `left:${p.x}px;top:${p.y}px;width:${p.w}px;height:${p.h}px;background:${t.style.getPropertyValue('--g')}`;
     zoom.prepend(veil, big); zoom.showModal(); t.style.visibility = 'hidden';
     const o = calm.matches ? { ...glide, duration: 1 } : glide;
@@ -93,13 +98,29 @@
     s.a.reverse(); s.v.reverse(); await s.a.finished.catch(() => {});
     s.t.style.visibility = ''; zoom.close(); s.big.remove(); s.veil.remove(); shown = null; s.t.focus({ preventScroll: true, focusVisible: false });
   }
-  tiles.forEach(t => { if (t.tagName === 'BUTTON') t.onclick = () => { if (!shown) enlarge(t); }; });
+  grid.addEventListener('click', e => { const t = e.target.closest('button.tile'); if (t && !shown) enlarge(t); });
   zoom.onclick = shrink; zoom.addEventListener('cancel', e => { e.preventDefault(); shrink(); });
   addEventListener('resize', () => { if (shown && !shown.leaving) { const p = place(shown.t); Object.assign(shown.big.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.h + 'px' }); shown.a.effect.setKeyframes([{ transform: p.from() }, { transform: 'none' }]); } });
 
   // pictures are decoded before anyone asks for them
-  const warm = () => tiles.forEach(t => { const i = t.querySelector('img'); if (i) i.decode().catch(() => {}); });
+  const warm = () => tiles.slice(0, 6).forEach(t => { const i = t.querySelector('img'); if (i) i.decode().catch(() => {}); });
   $('open').addEventListener('pointerenter', warm); addEventListener('load', () => setTimeout(warm, 600));
+
+  /* ---------- the owner's photos ---------- */
+  const TONES = ['#DF9C93', '#F2CDAE', '#8C3349', '#5E1530'];
+  function hang(rows) {
+    if (moves.length || shown) return setTimeout(hang, 400, rows);           // never swap pictures mid-move
+    const at = path => path.startsWith('img/') ? path : `${PHOTOS.url}/storage/v1/object/public/gallery/${path}`;
+    const made = rows.map((p, i) => {
+      const t = document.createElement('button'), span = document.createElement('span'), img = new Image(); t.type = 'button'; t.className = 'tile'; t.style.setProperty('--g', TONES[i % 4]);
+      img.loading = i < 6 ? 'eager' : 'lazy'; img.alt = p.alt || 'Henna by Izzat Inks'; img.style.objectPosition = `${p.focus_x}% ${p.focus_y}%`; img.src = at(p.path.startsWith('img/') ? p.path : p.path.replace('.', '-s.'));
+      if (!p.path.startsWith('img/')) t.dataset.full = at(p.path);
+      span.append(img); t.append(document.createElement('i'), span); return t;
+    });
+    made.splice(Math.min(5, made.length), 0, ask); grid.replaceChildren(...made); tiles = made; if (document.readyState === 'complete') warm();   // Book stays on the first screen
+  }
+  if (PHOTOS.url) fetch(`${PHOTOS.url}/rest/v1/photos?select=path,alt,focus_x,focus_y&order=position,created_at`, { headers: { apikey: PHOTOS.key }, signal: AbortSignal.timeout?.(8000) })
+    .then(r => r.ok ? r.json() : Promise.reject()).then(hang).catch(() => {});
 
   gallery.inert = true;
   if (location.hash === '#gallery') { gallery.hidden = false; gallery.inert = false; landing.inert = true; open = true; window.__poster.ready.then(() => open && window.__poster.rest()); }

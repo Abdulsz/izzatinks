@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Your photos, Izzat Inks</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<main id="door" hidden>
+  <h1>Your photos</h1>
+  <p id="why" role="status"></p>
+  <button class="on" id="enter" type="button">Sign in with Google</button>
+  <a class="more" href="/">Back to the site</a>
+</main>
+
+<main id="room" hidden>
+  <header>
+    <h1>Your photos</h1>
+    <nav><a class="more" href="/#gallery" target="_blank" rel="noopener">See the gallery</a><button class="more" id="leave" type="button">Sign out</button></nav>
+  </header>
+  <p id="say" role="status"></p>
+  <div class="grid" id="grid">
+    <label class="tile add" id="add"><input id="files" type="file" accept="image/jpeg,image/png,image/webp,image/heic,image/heif" multiple><b>Add photos</b><em>They go to the front of the gallery</em></label>
+  </div>
+</main>
+
+<dialog id="edit" aria-labelledby="editing">
+  <form method="dialog">
+    <h2 id="editing">Edit photo</h2>
+    <div class="frame" id="frame" tabindex="0" role="application" aria-label="Drag, or use the arrow keys, to choose what shows"><img id="shot" alt="" draggable="false"></div>
+    <p class="tip">Drag the photo to choose what shows.</p>
+    <label class="f"><span>Describe it, for people who can’t see it</span><input id="alt" maxlength="200" autocomplete="off"></label>
+    <div class="moves"><button class="t" id="earlier" type="button">Move earlier</button><button class="t" id="later" type="button">Move later</button></div>
+    <p class="bad" id="oops" role="alert"></p>
+    <div class="ends"><button class="more" id="remove" type="button">Delete</button><button class="on" id="save" type="button">Save</button></div>
+  </form>
+</dialog>
+
+<script src="vendor/supabase.js"></script>
+<script src="photos.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>
